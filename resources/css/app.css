@@ -1,0 +1,118 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source "../**/*.blade.php";
+@source "../**/*.js";
+@source "../**/*.vue";
+
+@theme {
+    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+        'Segoe UI Symbol', 'Noto Color Emoji';
+
+    /* =========================================
+       PALETA CORPORATIVA — HELD DESK
+       Inspirada en la identidad verde de Bucarelia.
+       ========================================= */
+    --color-empresa-50:  #f0fdf4;
+    --color-empresa-100: #dcfce7;
+    --color-empresa-200: #bbf7d0;
+    --color-empresa-300: #86efac;
+    --color-empresa-400: #4ade80;
+    --color-empresa-500: #22a35a;
+    --color-empresa-600: #15803d;
+    --color-empresa-700: #166534;
+    --color-empresa-800: #14532d;
+    --color-empresa-900: #0b3b26;
+    --color-empresa-950: #072418;
+
+    --color-lima-300: #dbe98f;
+    --color-lima-400: #c9da72;
+    --color-lima-500: #b5c95c;
+    --color-lima-600: #9db34a;
+
+    --color-superficie: #f5f7f5;
+
+    /* Liquid glass verde */
+    --color-glass-bg:     rgba(255, 255, 255, 0.72);
+    --color-glass-border: rgba(255, 255, 255, 0.85);
+    --color-glass-shadow: 0 20px 50px -15px rgba(7, 36, 24, 0.15);
+}
+
+/* =========================================
+   Utilidades liquid glass
+   ========================================= */
+.glass {
+    background: var(--color-glass-bg);
+    backdrop-filter: blur(18px) saturate(180%);
+    -webkit-backdrop-filter: blur(18px) saturate(180%);
+    border: 1px solid var(--color-glass-border);
+    box-shadow: var(--color-glass-shadow);
+    border-radius: 1.5rem;
+}
+
+.glass-panel {
+    background: linear-gradient(
+        135deg,
+        rgba(255, 255, 255, 0.82),
+        rgba(255, 255, 255, 0.55)
+    );
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    box-shadow: 0 10px 40px -12px rgba(7, 36, 24, 0.12);
+    border-radius: 1.5rem;
+}
+
+/* Animaciones suaves */
+.fade-in {
+    animation: fadeIn 0.4s ease-out forwards;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Scrollbar sutil */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+::-webkit-scrollbar-thumb {
+    background: rgba(156, 163, 175, 0.4);
+    border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: rgba(107, 114, 128, 0.6);
+}
+
+/* Scrollbar del sidebar oscuro */
+.sidebar-scroll::-webkit-scrollbar {
+    width: 4px;
+}
+.sidebar-scroll::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.18);
+    border-radius: 4px;
+}
+
+/* Patrón decorativo del hero */
+.hero-pattern {
+    background-image:
+        radial-gradient(circle at 15% 20%, rgba(201, 218, 114, 0.10), transparent 38%),
+        radial-gradient(circle at 85% 10%, rgba(34, 163, 90, 0.14), transparent 40%),
+        radial-gradient(circle at 70% 90%, rgba(201, 218, 114, 0.06), transparent 45%);
+}
+
+/* Fondo del login */
+.login-bg {
+    background-color: #072418;
+    background-image:
+        radial-gradient(circle at 12% 18%, rgba(201, 218, 114, 0.14), transparent 35%),
+        radial-gradient(circle at 85% 8%, rgba(34, 163, 90, 0.18), transparent 40%),
+        radial-gradient(circle at 70% 95%, rgba(20, 83, 45, 0.55), transparent 50%),
+        linear-gradient(135deg, #072418 0%, #0b3b26 45%, #14532d 100%);
+}
