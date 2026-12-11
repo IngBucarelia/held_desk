@@ -10,6 +10,7 @@ use App\Models\Category;
 use App\Models\Ticket;
 use App\Models\User;
 use App\Services\TicketHistoryService;
+use App\Services\TicketNotificationService;
 use App\Services\TicketWorkflowService;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\Request;
@@ -123,8 +124,11 @@ class TicketController extends Controller
         return view('tickets.index', compact('tickets', 'categorias', 'agentes', 'filtros'));
     }
 
-    public function store(StoreTicketRequest $request, TicketHistoryService $history)
-    {
+    public function store(
+        StoreTicketRequest $request,
+        TicketHistoryService $history,
+        TicketNotificationService $notifications
+    ) {
         $this->authorize('create', Ticket::class);
 
         $ticket = Ticket::createWithUniqueCode([
@@ -134,6 +138,7 @@ class TicketController extends Controller
         ]);
 
         $history->recordCreation($ticket, $request->user());
+        $notifications->notifyNewTicket($ticket, $request->user());
 
         return redirect()->route('tickets.index')
             ->with('success', 'Ticket ' . $ticket->code . ' creado correctamente.');

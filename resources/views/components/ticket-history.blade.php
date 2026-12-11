@@ -7,6 +7,7 @@
         'priority' => 'Prioridad',
         'assigned_to' => 'Agente asignado',
         'category_id' => 'Categoría',
+        'rating' => 'Calificación',
     ];
 @endphp
 

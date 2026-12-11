@@ -11,9 +11,14 @@
 <body class="bg-superficie text-gray-900 antialiased">
 
     @php
-        $nombreUsuario = auth()->user()->name ?? 'Usuario';
+        $usuarioAutenticado = auth()->user();
+        $nombreUsuario = $usuarioAutenticado->name ?? 'Usuario';
         $partesNombre = preg_split('/\s+/', trim($nombreUsuario));
         $iniciales = strtoupper(substr($partesNombre[0] ?? 'U', 0, 1) . substr($partesNombre[1] ?? '', 0, 1));
+        $notificacionesNoLeidasCount = $usuarioAutenticado ? $usuarioAutenticado->unreadNotifications()->count() : 0;
+        $notificacionesRecientes = $usuarioAutenticado
+            ? $usuarioAutenticado->notifications()->latest()->limit(6)->get()
+            : collect();
     @endphp
 
     <div class="min-h-screen flex">
@@ -98,13 +103,16 @@
                     </a>
                 @endif
 
-                <span class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-white/40 cursor-not-allowed">
-                    <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z"/>
-                    </svg>
-                    <span>Reportes</span>
-                    <span class="ml-auto text-[9px] px-1.5 py-0.5 rounded-md bg-white/10 text-white/50">Pronto</span>
-                </span>
+                @if(auth()->user()?->isAdmin())
+                    <a href="{{ route('reportes.index') }}"
+                       class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all
+                              {{ request()->routeIs('reportes.*') ? 'bg-white/10 text-white border border-white/10 shadow-inner' : 'text-white/65 hover:bg-white/5 hover:text-white' }}">
+                        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z"/>
+                        </svg>
+                        <span>Reportes</span>
+                    </a>
+                @endif
 
                 <span class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-white/40 cursor-not-allowed">
                     <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
@@ -169,6 +177,91 @@
                     </div>
 
                     <div class="flex items-center gap-3">
+                        @auth
+                            <div id="notifications-wrapper" class="relative">
+                                <button id="notifications-trigger"
+                                        type="button"
+                                        aria-expanded="false"
+                                        aria-controls="notifications-dropdown"
+                                        aria-label="Notificaciones{{ $notificacionesNoLeidasCount > 0 ? ' (' . $notificacionesNoLeidasCount . ' sin leer)' : '' }}"
+                                        class="relative inline-flex items-center justify-center w-10 h-10 rounded-xl text-gray-600 hover:text-empresa-700 hover:bg-empresa-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-empresa-600 transition-colors">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0"/>
+                                    </svg>
+                                    @if ($notificacionesNoLeidasCount > 0)
+                                        <span aria-hidden="true"
+                                              class="absolute -top-0.5 -right-0.5 min-w-[1.25rem] h-5 px-1 rounded-full bg-red-600 text-white text-[10px] font-bold flex items-center justify-center ring-2 ring-white">
+                                            {{ $notificacionesNoLeidasCount > 99 ? '99+' : $notificacionesNoLeidasCount }}
+                                        </span>
+                                    @endif
+                                </button>
+
+                                <div id="notifications-dropdown"
+                                     role="region"
+                                     aria-labelledby="notifications-trigger"
+                                     class="hidden absolute right-0 mt-2 w-80 sm:w-96 bg-white rounded-2xl border border-gray-200 shadow-xl z-50 overflow-hidden">
+                                    <div class="px-4 py-3 border-b border-gray-100 flex items-center justify-between gap-2 bg-gray-50/70">
+                                        <div>
+                                            <p class="text-sm font-semibold text-gray-900">Notificaciones</p>
+                                            <p class="text-[11px] text-gray-500">
+                                                {{ $notificacionesNoLeidasCount > 0 ? $notificacionesNoLeidasCount . ' sin leer' : 'Todo al día' }}
+                                            </p>
+                                        </div>
+                                        @if ($notificacionesNoLeidasCount > 0)
+                                            <form method="POST" action="{{ route('notifications.read-all') }}">
+                                                @csrf
+                                                @method('PATCH')
+                                                <button type="submit"
+                                                        class="text-xs font-medium text-empresa-700 hover:text-empresa-800 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-empresa-600 rounded">
+                                                    Marcar todas como leídas
+                                                </button>
+                                            </form>
+                                        @endif
+                                    </div>
+
+                                    @if ($notificacionesRecientes->isEmpty())
+                                        <div class="px-4 py-8 text-center text-sm text-gray-500">
+                                            No tienes notificaciones por ahora.
+                                        </div>
+                                    @else
+                                        <ul class="divide-y divide-gray-100 max-h-80 overflow-y-auto">
+                                            @foreach ($notificacionesRecientes as $notificacion)
+                                                @php
+                                                    $noLeida = $notificacion->unread();
+                                                    $datos = $notificacion->data;
+                                                @endphp
+                                                <li>
+                                                    <a href="{{ route('notifications.read-and-redirect', $notificacion->id) }}"
+                                                       class="flex items-start gap-3 px-4 py-3 text-left transition-colors hover:bg-gray-50 focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-empresa-600 {{ $noLeida ? 'bg-empresa-50/40' : '' }}">
+                                                        <span aria-hidden="true"
+                                                              class="mt-1.5 w-2 h-2 rounded-full shrink-0 {{ $noLeida ? 'bg-empresa-600' : 'bg-gray-300' }}"></span>
+                                                        <div class="min-w-0 flex-1">
+                                                            <p class="text-xs font-semibold text-gray-900 truncate">
+                                                                {{ $datos['title'] ?? 'Notificación' }}
+                                                            </p>
+                                                            <p class="text-xs text-gray-600 line-clamp-2 mt-0.5">
+                                                                {{ $datos['message'] ?? '' }}
+                                                            </p>
+                                                            <p class="text-[11px] text-gray-400 mt-1">
+                                                                {{ $notificacion->created_at?->diffForHumans() }}
+                                                            </p>
+                                                        </div>
+                                                    </a>
+                                                </li>
+                                            @endforeach
+                                        </ul>
+                                    @endif
+
+                                    <div class="px-4 py-2.5 border-t border-gray-100 bg-gray-50/70 text-center">
+                                        <a href="{{ route('notifications.index') }}"
+                                           class="inline-flex items-center justify-center text-xs font-semibold text-empresa-700 hover:text-empresa-800 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-empresa-600 rounded">
+                                            Ver todas las notificaciones
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        @endauth
+
                         <div class="hidden sm:block text-right">
                             <p class="text-sm font-semibold text-gray-800 leading-tight">{{ $nombreUsuario }}</p>
                             <p class="text-[11px] text-empresa-600">{{ auth()->user()->role?->name ?? 'Sin rol' }}</p>
@@ -292,8 +385,41 @@
             if (event.key !== 'Escape') return;
 
             const modal = document.querySelector('[data-modal]:not(.hidden)');
-            if (modal) closeModal(modal.id);
+            if (modal) {
+                closeModal(modal.id);
+                return;
+            }
+
+            const dropdown = document.getElementById('notifications-dropdown');
+            const trigger = document.getElementById('notifications-trigger');
+            if (dropdown && !dropdown.classList.contains('hidden')) {
+                dropdown.classList.add('hidden');
+                if (trigger) {
+                    trigger.setAttribute('aria-expanded', 'false');
+                    trigger.focus();
+                }
+            }
         });
+
+        (function () {
+            const trigger = document.getElementById('notifications-trigger');
+            const dropdown = document.getElementById('notifications-dropdown');
+            const wrapper = document.getElementById('notifications-wrapper');
+
+            if (!trigger || !dropdown || !wrapper) return;
+
+            trigger.addEventListener('click', function () {
+                const isHidden = dropdown.classList.toggle('hidden');
+                trigger.setAttribute('aria-expanded', isHidden ? 'false' : 'true');
+            });
+
+            document.addEventListener('click', function (event) {
+                if (!dropdown.classList.contains('hidden') && !wrapper.contains(event.target)) {
+                    dropdown.classList.add('hidden');
+                    trigger.setAttribute('aria-expanded', 'false');
+                }
+            });
+        })();
     </script>
 
 </body>

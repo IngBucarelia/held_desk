@@ -90,6 +90,19 @@ class TicketHistoryService
         );
     }
 
+    /**
+     * Registra la calificación de satisfacción del ticket.
+     */
+    public function recordRating(Ticket $ticket, User $actor, int $rating): void
+    {
+        $ticket->histories()->create([
+            'user_id' => $actor->id,
+            'field' => 'rating',
+            'old_value' => 'Sin calificar',
+            'new_value' => $rating . '/5 ' . ($rating === 1 ? 'estrella' : 'estrellas'),
+        ]);
+    }
+
     private function storeChange(
         Ticket $ticket,
         User $actor,

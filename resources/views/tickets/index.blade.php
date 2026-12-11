@@ -399,6 +399,8 @@
             $puedeGestionar = auth()->user()->can('manage', $ticket);
             $puedeCerrarCreador = auth()->user()->can('closeAsCreator', $ticket);
             $puedeReabrirCreador = auth()->user()->can('reopenAsCreator', $ticket);
+            $puedeCalificar = auth()->user()->can('rate', $ticket);
+            $calificacionActiva = old('_modal') === $modalDetalle && ($errors->has('rating') || $errors->has('rating_comment'));
             $puedeOperar = $puedeTomar || $puedeReasignar || $puedeGestionar;
         @endphp
 
@@ -612,6 +614,77 @@
                             </form>
                         @endif
                     </div>
+                </div>
+            @endif
+
+            @if($ticket->rating !== null)
+                <div class="mt-5 rounded-xl border border-amber-200 bg-amber-50/50 p-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <p class="text-xs font-bold text-amber-900 uppercase tracking-wider">Calificación de atención</p>
+                        <div class="flex items-center gap-1.5" aria-label="Calificación: {{ $ticket->rating }} de 5 estrellas">
+                            @for($estrella = 1; $estrella <= 5; $estrella++)
+                                <span aria-hidden="true" class="text-base leading-none {{ $estrella <= $ticket->rating ? 'text-amber-500' : 'text-gray-300' }}">&#9733;</span>
+                            @endfor
+                            <span class="ml-1 text-xs font-bold text-amber-900">{{ $ticket->rating }}/5</span>
+                        </div>
+                    </div>
+                    @if($ticket->rating_comment)
+                        <p class="mt-2 text-sm text-gray-700 whitespace-pre-line">{{ $ticket->rating_comment }}</p>
+                    @endif
+                </div>
+            @elseif($puedeCalificar)
+                <div class="mt-5 rounded-xl border border-empresa-200 bg-empresa-50/40 p-4">
+                    <form method="POST" action="{{ route('tickets.calificar', $ticket) }}" class="space-y-3">
+                        @csrf
+                        <input type="hidden" name="_modal" value="{{ $modalDetalle }}">
+
+                        @if($calificacionActiva && ($errors->has('rating') || $errors->has('rating_comment')))
+                            <div class="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700" role="alert">
+                                {{ $errors->first('rating') ?: $errors->first('rating_comment') }}
+                            </div>
+                        @endif
+
+                        <fieldset>
+                            <legend class="text-sm font-semibold text-gray-900">
+                                Califica la atención recibida <span aria-hidden="true" class="text-red-600">*</span>
+                            </legend>
+                            <p class="text-xs text-gray-500 mt-0.5">
+                                Selecciona de 1 a 5 estrellas. Al enviar, tu calificación quedará registrada y el ticket se cerrará.
+                            </p>
+
+                            <div class="mt-3 flex flex-wrap items-center gap-2">
+                                @for($valor = 1; $valor <= 5; $valor++)
+                                    <label class="inline-flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl border border-gray-200 bg-white hover:border-amber-400 cursor-pointer text-xs font-semibold text-gray-700 has-[:checked]:border-amber-500 has-[:checked]:bg-amber-50 has-[:checked]:text-amber-900 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-empresa-600 transition-colors">
+                                        <input type="radio"
+                                               name="rating"
+                                               value="{{ $valor }}"
+                                               required
+                                               @checked($calificacionActiva && (int) old('rating') === $valor)
+                                               class="accent-amber-500">
+                                        <span aria-hidden="true" class="text-amber-500">&#9733;</span>
+                                        <span>{{ $valor }}</span>
+                                    </label>
+                                @endfor
+                            </div>
+                        </fieldset>
+
+                        <div>
+                            <label for="rating_comment_{{ $ticket->id }}" class="block text-xs font-medium text-gray-700 mb-1">
+                                Comentario opcional <span class="text-gray-400 font-normal">(máx. 500 caracteres)</span>
+                            </label>
+                            <textarea id="rating_comment_{{ $ticket->id }}"
+                                      name="rating_comment"
+                                      rows="2"
+                                      maxlength="500"
+                                      placeholder="Cuéntanos brevemente cómo fue la atención..."
+                                      class="w-full px-3 py-2 rounded-xl border border-gray-200 bg-white text-sm text-gray-900 placeholder-gray-400 focus:ring-2 focus:ring-empresa-500 focus:border-empresa-500 outline-none">{{ $calificacionActiva ? old('rating_comment') : '' }}</textarea>
+                        </div>
+
+                        <button type="submit"
+                                class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-empresa-600 hover:bg-empresa-700 text-white font-semibold text-sm shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-empresa-600 transition-colors">
+                            {{ $ticket->status === \App\Enums\TicketStatus::Cerrado ? 'Enviar calificación' : 'Enviar calificación y cerrar ticket' }}
+                        </button>
+                    </form>
                 </div>
             @endif
 

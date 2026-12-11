@@ -10,8 +10,10 @@ use Illuminate\Support\Facades\DB;
 
 class TicketWorkflowService
 {
-    public function __construct(private readonly TicketHistoryService $histories)
-    {
+    public function __construct(
+        private readonly TicketHistoryService $histories,
+        private readonly TicketNotificationService $notifications,
+    ) {
     }
 
     /**
@@ -21,7 +23,9 @@ class TicketWorkflowService
      */
     public function updateDetails(Ticket $ticket, User $actor, array $attributes): Ticket
     {
-        return DB::transaction(function () use ($ticket, $actor, $attributes) {
+        $previousStatus = $ticket->status;
+
+        $updated = DB::transaction(function () use ($ticket, $actor, $attributes) {
             $before = $this->histories->snapshot($ticket);
 
             if (array_key_exists('status', $attributes)) {
@@ -36,11 +40,17 @@ class TicketWorkflowService
 
             return $ticket;
         });
+
+        $this->notifications->notifyStatusChange($updated, $previousStatus, $updated->status, $actor);
+
+        return $updated;
     }
 
     public function take(Ticket $ticket, User $actor): Ticket
     {
-        return DB::transaction(function () use ($ticket, $actor) {
+        $previousStatus = $ticket->status;
+
+        $updated = DB::transaction(function () use ($ticket, $actor) {
             $before = $this->histories->snapshot($ticket);
 
             $ticket->assigned_to = $actor->id;
@@ -55,11 +65,17 @@ class TicketWorkflowService
 
             return $ticket;
         });
+
+        $this->notifications->notifyStatusChange($updated, $previousStatus, $updated->status, $actor);
+
+        return $updated;
     }
 
     public function reassign(Ticket $ticket, User $actor, ?int $assignedTo): Ticket
     {
-        return DB::transaction(function () use ($ticket, $actor, $assignedTo) {
+        $previousAssignedTo = $ticket->assigned_to !== null ? (int) $ticket->assigned_to : null;
+
+        $updated = DB::transaction(function () use ($ticket, $actor, $assignedTo) {
             $before = $this->histories->snapshot($ticket);
 
             $ticket->assigned_to = $assignedTo;
@@ -69,6 +85,10 @@ class TicketWorkflowService
 
             return $ticket;
         });
+
+        $this->notifications->notifyAssignment($updated, $actor, $previousAssignedTo);
+
+        return $updated;
     }
 
     public function updateManagement(
@@ -77,7 +97,9 @@ class TicketWorkflowService
         TicketStatus $status,
         TicketPriority $priority
     ): Ticket {
-        return DB::transaction(function () use ($ticket, $actor, $status, $priority) {
+        $previousStatus = $ticket->status;
+
+        $updated = DB::transaction(function () use ($ticket, $actor, $status, $priority) {
             $before = $this->histories->snapshot($ticket);
 
             $this->applyStatus($ticket, $status);
@@ -88,11 +110,17 @@ class TicketWorkflowService
 
             return $ticket;
         });
+
+        $this->notifications->notifyStatusChange($updated, $previousStatus, $updated->status, $actor);
+
+        return $updated;
     }
 
     public function closeAsCreator(Ticket $ticket, User $actor): Ticket
     {
-        return DB::transaction(function () use ($ticket, $actor) {
+        $previousStatus = $ticket->status;
+
+        $updated = DB::transaction(function () use ($ticket, $actor) {
             $before = $this->histories->snapshot($ticket);
 
             $this->applyStatus($ticket, TicketStatus::Cerrado);
@@ -102,11 +130,17 @@ class TicketWorkflowService
 
             return $ticket;
         });
+
+        $this->notifications->notifyStatusChange($updated, $previousStatus, $updated->status, $actor);
+
+        return $updated;
     }
 
     public function reopenAsCreator(Ticket $ticket, User $actor): Ticket
     {
-        return DB::transaction(function () use ($ticket, $actor) {
+        $previousStatus = $ticket->status;
+
+        $updated = DB::transaction(function () use ($ticket, $actor) {
             $before = $this->histories->snapshot($ticket);
 
             $status = $ticket->assigned_to
@@ -120,6 +154,40 @@ class TicketWorkflowService
 
             return $ticket;
         });
+
+        $this->notifications->notifyStatusChange($updated, $previousStatus, $updated->status, $actor);
+
+        return $updated;
+    }
+
+    public function rateAndClose(Ticket $ticket, User $actor, int $rating, ?string $comment): Ticket
+    {
+        $previousStatus = $ticket->status;
+
+        $updated = DB::transaction(function () use ($ticket, $actor, $rating, $comment) {
+            $before = $this->histories->snapshot($ticket);
+
+            $ticket->rating = $rating;
+            $cleanComment = $comment !== null ? trim($comment) : '';
+            $ticket->rating_comment = $cleanComment !== '' ? $cleanComment : null;
+
+            if ($ticket->status !== TicketStatus::Cerrado) {
+                $this->applyStatus($ticket, TicketStatus::Cerrado);
+            } elseif ($ticket->closed_at === null) {
+                $ticket->closed_at = now();
+            }
+
+            $ticket->save();
+
+            $this->histories->recordChanges($ticket, $actor, $before);
+            $this->histories->recordRating($ticket, $actor, $rating);
+
+            return $ticket;
+        });
+
+        $this->notifications->notifyStatusChange($updated, $previousStatus, $updated->status, $actor);
+
+        return $updated;
     }
 
     /**

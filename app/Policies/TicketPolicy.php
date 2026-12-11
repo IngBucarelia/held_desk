@@ -115,6 +115,22 @@ class TicketPolicy
             && in_array($ticket->status, [TicketStatus::Resuelto, TicketStatus::Cerrado], true);
     }
 
+    /**
+     * Permite calificar una única vez cuando el ticket está resuelto o cerrado.
+     */
+    public function rate(User $user, Ticket $ticket): bool
+    {
+        if ($ticket->rating !== null) {
+            return false;
+        }
+
+        if (! in_array($ticket->status, [TicketStatus::Resuelto, TicketStatus::Cerrado], true)) {
+            return false;
+        }
+
+        return (int) $ticket->user_id === (int) $user->id || $user->isAdmin();
+    }
+
     public function update(User $user, Ticket $ticket): bool
     {
         if ($user->isAdmin()) {

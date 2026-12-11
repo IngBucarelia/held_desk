@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreTicketCommentRequest;
 use App\Models\Ticket;
+use App\Services\TicketNotificationService;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -14,8 +15,11 @@ class TicketCommentController extends Controller
 {
     use AuthorizesRequests;
 
-    public function store(StoreTicketCommentRequest $request, Ticket $ticket)
-    {
+    public function store(
+        StoreTicketCommentRequest $request,
+        Ticket $ticket,
+        TicketNotificationService $notifications
+    ) {
         $isInternal = $request->boolean('is_internal');
 
         if ($isInternal) {
@@ -25,9 +29,10 @@ class TicketCommentController extends Controller
         $validated = $request->validated();
         $body = trim((string) ($validated['body'] ?? ''));
         $storedPaths = [];
+        $comment = null;
 
         try {
-            DB::transaction(function () use ($request, $ticket, $body, $isInternal, &$storedPaths) {
+            $comment = DB::transaction(function () use ($request, $ticket, $body, $isInternal, &$storedPaths) {
                 $comment = $ticket->comments()->create([
                     'user_id' => $request->user()->id,
                     'body' => $body,
@@ -55,6 +60,8 @@ class TicketCommentController extends Controller
                         'file_size' => (int) $file->getSize(),
                     ]);
                 }
+
+                return $comment;
             });
         } catch (Throwable $exception) {
             foreach ($storedPaths as $path) {
@@ -66,6 +73,10 @@ class TicketCommentController extends Controller
             return back()
                 ->withInput()
                 ->with('error', 'No se pudo agregar el comentario. Intenta nuevamente.');
+        }
+
+        if ($comment) {
+            $notifications->notifyCommentAdded($ticket, $comment, $request->user());
         }
 
         $params = ['ticket' => $ticket->id];

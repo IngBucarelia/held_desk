@@ -4,6 +4,9 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\ReportController;
 use App\Http\Controllers\TicketAttachmentController;
 use App\Http\Controllers\TicketCommentController;
 use App\Http\Controllers\TicketController;
@@ -24,13 +27,7 @@ Route::middleware('guest')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [LogoutController::class, 'destroy'])->name('logout');
 
-    Route::get('/dashboard', function () {
-        return view('dashboard', [
-            'usuariosTotales' => \App\Models\User::count(),
-            'adminTotales'    => \App\Models\User::whereHas('role', fn ($query) => $query->where('slug', 'admin'))->count(),
-            'soporteTotales'  => \App\Models\User::whereHas('role', fn ($query) => $query->where('slug', 'soporte_tecnico'))->count(),
-        ]);
-    })->name('dashboard');
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
     // Gestión de usuarios — solo administradores
     Route::prefix('usuarios')->name('usuarios.')->group(function () {
@@ -47,6 +44,12 @@ Route::middleware('auth')->group(function () {
         Route::put('/{categoria}', [CategoryController::class, 'update'])->name('update');
         Route::delete('/{categoria}', [CategoryController::class, 'destroy'])->name('destroy');
     })->middleware('role:admin');
+
+    // Reportes y exportación CSV — solo administradores
+    Route::prefix('reportes')->name('reportes.')->middleware('role:admin')->group(function () {
+        Route::get('/', [ReportController::class, 'index'])->name('index');
+        Route::get('/exportar-csv', [ReportController::class, 'exportCsv'])->name('export-csv');
+    });
 
     // Ciclo básico de tickets — los tres roles acceden, la policy filtra cada registro
     Route::prefix('tickets')->name('tickets.')->group(function () {
@@ -65,5 +68,14 @@ Route::middleware('auth')->group(function () {
         Route::patch('/{ticket}/gestion', [TicketOperationController::class, 'manage'])->name('gestion');
         Route::patch('/{ticket}/cerrar', [TicketOperationController::class, 'close'])->name('cerrar');
         Route::patch('/{ticket}/reabrir', [TicketOperationController::class, 'reopen'])->name('reabrir');
+        Route::post('/{ticket}/calificar', [TicketOperationController::class, 'rate'])->name('calificar');
+    });
+
+    // Bandeja de notificaciones del usuario autenticado
+    Route::prefix('notificaciones')->name('notifications.')->group(function () {
+        Route::get('/', [NotificationController::class, 'index'])->name('index');
+        Route::patch('/leer-todas', [NotificationController::class, 'markAllAsRead'])->name('read-all');
+        Route::get('/{notification}/ir', [NotificationController::class, 'readAndRedirect'])->name('read-and-redirect');
+        Route::patch('/{notification}/leer', [NotificationController::class, 'markAsRead'])->name('read');
     });
 });

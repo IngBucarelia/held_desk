@@ -17,254 +17,377 @@
             <div class="absolute -top-24 -right-16 w-80 h-80 rounded-full bg-lima-400/10 blur-3xl"></div>
             <div class="absolute -bottom-32 -left-16 w-96 h-96 rounded-full bg-empresa-500/20 blur-3xl"></div>
 
-            <div class="relative">
-                <div class="flex flex-col xl:flex-row xl:items-start xl:justify-between gap-8">
-                    <div class="max-w-2xl">
-                        <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 border border-white/15 text-[10px] sm:text-[11px] font-semibold tracking-[0.16em] uppercase text-lima-300">
-                            <span class="w-1.5 h-1.5 rounded-full bg-lima-400"></span>
-                            Mesa de ayuda corporativa &middot; Held Desk
-                        </span>
-
-                        <h1 class="mt-5 text-3xl sm:text-4xl font-bold tracking-tight">
-                            ¿Qué deseas gestionar hoy?
-                        </h1>
-                        <p class="mt-3 text-white/70 text-sm sm:text-base leading-relaxed">
-                            Bienvenido, {{ auth()->user()->name }}. Accede de forma directa a tus módulos,
-                            usuarios y configuraciones del sistema.
-                        </p>
-                    </div>
-
-                    <div class="flex flex-wrap items-start gap-3">
-                        <span class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/10 border border-white/15 text-xs sm:text-sm backdrop-blur-sm">
-                            <svg class="w-4 h-4 text-lima-300" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5"/>
-                            </svg>
-                            {{ $fechaHoy }}
-                        </span>
-                        <span class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/10 border border-white/15 text-xs sm:text-sm backdrop-blur-sm">
-                            <svg class="w-4 h-4 text-lima-300" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z"/>
-                            </svg>
-                            {{ auth()->user()->role?->name ?? 'Sin rol' }}
-                        </span>
-                    </div>
-                </div>
-
-                <!-- Buscador decorativo -->
-                <div class="mt-8 max-w-2xl">
-                    <div class="relative">
-                        <span class="absolute inset-y-0 left-0 pl-4 flex items-center text-white/50 pointer-events-none">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/>
-                            </svg>
-                        </span>
-                        <input type="text"
-                               placeholder="Buscar módulo o acción (usuarios, roles, tickets...)"
-                               class="w-full pl-11 pr-4 py-3.5 rounded-xl bg-white/10 border border-white/15 text-sm text-white placeholder-white/50 backdrop-blur-sm focus:outline-none focus:ring-2 focus:ring-lima-400/60 focus:bg-white/15 transition-all">
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- ================= ACCESOS RÁPIDOS ================= -->
-        <section>
-            <div class="flex items-end justify-between mb-4">
-                <div>
-                    <h2 class="text-lg font-bold text-gray-900">Accesos Rápidos</h2>
-                    <p class="text-sm text-gray-500">Consulta inmediata de uso diario</p>
-                </div>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-                @if(auth()->user()?->isAdmin())
-                    <a href="{{ route('usuarios.index', ['crear' => 1]) }}"
-                       class="group bg-white rounded-2xl border border-gray-100 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all p-5 flex items-center gap-4">
-                        <span class="w-12 h-12 rounded-xl bg-empresa-50 text-empresa-600 flex items-center justify-center border border-empresa-100 group-hover:bg-empresa-100 transition-colors shrink-0">
-                            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M18 7.5v3m0 0v3m0-3h3m-3 0h-3m-2.25-4.125a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zM3 19.235v-.11a6.375 6.375 0 0112.75 0v.109A12.318 12.318 0 019.374 21c-2.331 0-4.512-.645-6.374-1.766z"/>
-                            </svg>
-                        </span>
-                        <div>
-                            <p class="font-semibold text-gray-900 text-sm">Nuevo Usuario</p>
-                            <p class="text-xs text-gray-400">Registrar colaborador</p>
-                        </div>
-                    </a>
-
-                    <a href="{{ route('usuarios.index') }}"
-                       class="group bg-white rounded-2xl border border-gray-100 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all p-5 flex items-center gap-4">
-                        <span class="w-12 h-12 rounded-xl bg-empresa-50 text-empresa-600 flex items-center justify-center border border-empresa-100 group-hover:bg-empresa-100 transition-colors shrink-0">
-                            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z"/>
-                            </svg>
-                        </span>
-                        <div>
-                            <p class="font-semibold text-gray-900 text-sm">Usuarios y Roles</p>
-                            <p class="text-xs text-gray-400">Gestionar accesos</p>
-                        </div>
-                    </a>
-                @endif
-
-                <span class="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 flex items-center gap-4 opacity-60 cursor-not-allowed">
-                    <span class="w-12 h-12 rounded-xl bg-empresa-50 text-empresa-600 flex items-center justify-center border border-empresa-100 shrink-0">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 6v.75m0 3v.75m0 3v.75m0 3V18m-9-5.25h5.25M7.5 15h3M3.375 5.25c-.621 0-1.125.504-1.125 1.125v3.026a2.999 2.999 0 010 5.198v3.026c0 .621.504 1.125 1.125 1.125h17.25c.621 0 1.125-.504 1.125-1.125v-3.026a2.999 2.999 0 010-5.198V6.375c0-.621-.504-1.125-1.125-1.125H3.375z"/>
-                        </svg>
+            <div class="relative flex flex-col xl:flex-row xl:items-center xl:justify-between gap-6">
+                <div class="max-w-2xl">
+                    <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 border border-white/15 text-[10px] sm:text-[11px] font-semibold tracking-[0.16em] uppercase text-lima-300">
+                        <span class="w-1.5 h-1.5 rounded-full bg-lima-400" aria-hidden="true"></span>
+                        Mesa de ayuda corporativa &middot; Held Desk
                     </span>
-                    <div>
-                        <p class="font-semibold text-gray-900 text-sm">Tickets</p>
-                        <p class="text-xs text-gray-400">Disponible próximamente</p>
-                    </div>
-                </span>
 
-                <form method="POST" action="{{ route('logout') }}" class="h-full">
-                    @csrf
-                    <button type="submit"
-                            class="w-full h-full group bg-white rounded-2xl border border-gray-100 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all p-5 flex items-center gap-4 text-left">
-                        <span class="w-12 h-12 rounded-xl bg-red-50 text-red-500 flex items-center justify-center border border-red-100 group-hover:bg-red-100 transition-colors shrink-0">
-                            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9"/>
-                            </svg>
-                        </span>
-                        <div>
-                            <p class="font-semibold text-gray-900 text-sm">Cerrar Sesión</p>
-                            <p class="text-xs text-gray-400">Salir del sistema</p>
-                        </div>
-                    </button>
-                </form>
+                    <h1 class="mt-4 text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight">
+                        Hola, {{ auth()->user()->name }}
+                    </h1>
+                    <p class="mt-2 text-white/75 text-sm sm:text-base leading-relaxed">
+                        @if ($rolVista === 'admin')
+                            Resumen global de operación, niveles de servicio, satisfacción y carga del equipo de soporte.
+                        @elseif ($rolVista === 'soporte_tecnico')
+                            Tu cola operativa, tickets sin asignar en espera y calificación de atención recibida.
+                        @else
+                            Consulta el estado de tus solicitudes, confirma tickets resueltos o crea uno nuevo.
+                        @endif
+                    </p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-3">
+                    <span class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/10 border border-white/15 text-xs sm:text-sm backdrop-blur-sm">
+                        {{ $fechaHoy }}
+                    </span>
+                    <span class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/10 border border-white/15 text-xs sm:text-sm backdrop-blur-sm">
+                        {{ auth()->user()->role?->name ?? 'Sin rol' }}
+                    </span>
+                    <a href="{{ route('tickets.index') }}"
+                       class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-lima-400 text-empresa-950 font-semibold text-xs sm:text-sm hover:bg-lima-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white transition-colors">
+                        Ir a Tickets
+                    </a>
+                    @if ($rolVista === 'admin')
+                        <a href="{{ route('reportes.index') }}"
+                           class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/15 border border-white/20 text-white font-semibold text-xs sm:text-sm hover:bg-white/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white transition-colors">
+                            Reportes y CSV
+                        </a>
+                    @endif
+                </div>
             </div>
         </section>
 
-        <!-- ================= MÓDULOS ADMINISTRATIVOS ================= -->
-        <section>
-            <div class="flex items-end justify-between mb-4">
-                <div>
-                    <h2 class="text-lg font-bold text-gray-900">Módulos Administrativos</h2>
-                    <p class="text-sm text-gray-500">Herramientas disponibles para la gestión</p>
+        @if ($rolVista === 'colaborador')
+            <!-- ================= DASHBOARD COLABORADOR ================= -->
+            <section aria-label="Métricas de tus tickets" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+                <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-5">
+                    <p class="text-xs font-semibold text-gray-400 uppercase tracking-wider">Total creados</p>
+                    <p class="mt-2 text-3xl font-bold text-gray-900">{{ $metricas['total'] }}</p>
+                    <p class="mt-1 text-xs text-gray-500">Solicitudes registradas por ti</p>
                 </div>
-                <span class="hidden sm:block text-xs text-gray-400">3 módulos disponibles</span>
-            </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-5">
+                    <p class="text-xs font-semibold text-blue-600 uppercase tracking-wider">Abiertos / En progreso</p>
+                    <p class="mt-2 text-3xl font-bold text-gray-900">{{ $metricas['activos'] }}</p>
+                    <p class="mt-1 text-xs text-gray-500">En atención o espera de respuesta</p>
+                </div>
 
-                <!-- Usuarios y Roles -->
-                @if(auth()->user()?->isAdmin())
-                    <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 flex flex-col">
-                        <div class="flex items-center gap-3 mb-4">
-                            <span class="w-11 h-11 rounded-xl bg-empresa-50 text-empresa-600 flex items-center justify-center border border-empresa-100 shrink-0">
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z"/>
-                                </svg>
-                            </span>
-                            <h3 class="font-bold text-gray-900">Usuarios y Roles</h3>
-                        </div>
-                        <div class="border-t border-gray-100 pt-1">
-                            <a href="{{ route('usuarios.index') }}" class="flex items-center justify-between py-2.5 text-sm text-gray-600 hover:text-empresa-700 group transition-colors">
-                                <span>Listar usuarios</span>
-                                <span class="text-gray-300 group-hover:text-empresa-500">&rsaquo;</span>
-                            </a>
-                            <a href="{{ route('usuarios.index', ['crear' => 1]) }}" class="flex items-center justify-between py-2.5 text-sm text-gray-600 hover:text-empresa-700 group transition-colors border-t border-gray-50">
-                                <span>Crear usuario</span>
-                                <span class="text-gray-300 group-hover:text-empresa-500">&rsaquo;</span>
-                            </a>
-                            <a href="{{ route('usuarios.index') }}" class="flex items-center justify-between py-2.5 text-sm text-gray-600 hover:text-empresa-700 group transition-colors border-t border-gray-50">
-                                <span>Administrar roles</span>
-                                <span class="text-gray-300 group-hover:text-empresa-500">&rsaquo;</span>
-                            </a>
-                        </div>
+                <div class="bg-white rounded-2xl border border-emerald-200 bg-emerald-50/30 shadow-sm p-5">
+                    <p class="text-xs font-semibold text-emerald-700 uppercase tracking-wider">Por confirmar cierre</p>
+                    <p class="mt-2 text-3xl font-bold text-emerald-900">{{ $metricas['resueltos'] }}</p>
+                    <p class="mt-1 text-xs text-emerald-700/80">Resueltos listos para calificar</p>
+                </div>
+
+                <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-5">
+                    <p class="text-xs font-semibold text-gray-400 uppercase tracking-wider">Cerrados</p>
+                    <p class="mt-2 text-3xl font-bold text-gray-900">{{ $metricas['cerrados'] }}</p>
+                    <p class="mt-1 text-xs text-gray-500">Tickets finalizados</p>
+                </div>
+            </section>
+
+            <section class="bg-white rounded-2xl border border-gray-200/80 shadow-sm overflow-hidden">
+                <div class="px-5 py-4 border-b border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h2 id="colaborador-tickets-title" class="text-base font-bold text-gray-900">Tus últimos tickets</h2>
+                        <p class="text-xs text-gray-500">Acceso directo al detalle o creación de una nueva solicitud</p>
+                    </div>
+                    <a href="{{ route('tickets.index', ['crear' => 1]) }}"
+                       class="inline-flex items-center justify-center px-4 py-2 rounded-xl bg-empresa-600 hover:bg-empresa-700 text-white text-xs font-semibold transition-colors">
+                        + Nuevo ticket
+                    </a>
+                </div>
+
+                @if ($metricas['ultimosTickets']->isEmpty())
+                    <div class="px-6 py-10 text-center text-sm text-gray-500">
+                        Aún no has creado ningún ticket.
+                    </div>
+                @else
+                    <div tabindex="0" role="region" aria-labelledby="colaborador-tickets-title" class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-100 text-sm">
+                            <caption class="sr-only">Listado breve de los últimos tickets del colaborador</caption>
+                            <thead class="bg-gray-50 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                                <tr>
+                                    <th scope="col" class="px-5 py-3">Código</th>
+                                    <th scope="col" class="px-5 py-3">Título</th>
+                                    <th scope="col" class="px-5 py-3">Categoría</th>
+                                    <th scope="col" class="px-5 py-3">Estado</th>
+                                    <th scope="col" class="px-5 py-3">Agente</th>
+                                    <th scope="col" class="px-5 py-3 text-right">Acción</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-gray-100 bg-white">
+                                @foreach ($metricas['ultimosTickets'] as $ticket)
+                                    <tr class="hover:bg-gray-50/70">
+                                        <td class="px-5 py-3 font-mono text-xs font-semibold text-gray-700 whitespace-nowrap">{{ $ticket->code }}</td>
+                                        <td class="px-5 py-3 font-medium text-gray-900 max-w-xs truncate">{{ $ticket->title }}</td>
+                                        <td class="px-5 py-3 text-gray-600 whitespace-nowrap">{{ $ticket->category?->name ?? '—' }}</td>
+                                        <td class="px-5 py-3 whitespace-nowrap">
+                                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-gray-100 text-gray-700">
+                                                {{ $ticket->status->label() }}
+                                            </span>
+                                        </td>
+                                        <td class="px-5 py-3 text-gray-600 whitespace-nowrap">{{ $ticket->assignee?->name ?? 'Sin asignar' }}</td>
+                                        <td class="px-5 py-3 text-right whitespace-nowrap">
+                                            <a href="{{ route('tickets.index', ['ticket' => $ticket->id]) }}"
+                                               class="text-xs font-semibold text-empresa-700 hover:underline">
+                                                Ver detalle
+                                            </a>
+                                        </td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
                     </div>
                 @endif
-
-                <!-- Seguridad -->
-                <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 flex flex-col">
-                    <div class="flex items-center gap-3 mb-4">
-                        <span class="w-11 h-11 rounded-xl bg-empresa-50 text-empresa-600 flex items-center justify-center border border-empresa-100 shrink-0">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z"/>
-                            </svg>
-                        </span>
-                        <h3 class="font-bold text-gray-900">Seguridad</h3>
-                    </div>
-                    <div class="border-t border-gray-100 pt-1">
-                        <div class="flex items-center justify-between py-2.5 text-sm text-gray-600">
-                            <span>Sesión activa</span>
-                            <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-empresa-600">
-                                <span class="w-1.5 h-1.5 rounded-full bg-empresa-500"></span> En línea
-                            </span>
-                        </div>
-                        <form method="POST" action="{{ route('logout') }}" class="border-t border-gray-50">
-                            @csrf
-                            <button type="submit" class="w-full flex items-center justify-between py-2.5 text-sm text-gray-600 hover:text-red-600 group transition-colors">
-                                <span>Cerrar sesión</span>
-                                <span class="text-gray-300 group-hover:text-red-400">&rsaquo;</span>
-                            </button>
-                        </form>
-                    </div>
-                </div>
-
-                <!-- Soporte -->
-                <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 flex flex-col">
-                    <div class="flex items-center gap-3 mb-4">
-                        <span class="w-11 h-11 rounded-xl bg-empresa-50 text-empresa-600 flex items-center justify-center border border-empresa-100 shrink-0">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 6v.75m0 3v.75m0 3v.75m0 3V18m-9-5.25h5.25M7.5 15h3M3.375 5.25c-.621 0-1.125.504-1.125 1.125v3.026a2.999 2.999 0 010 5.198v3.026c0 .621.504 1.125 1.125 1.125h17.25c.621 0 1.125-.504 1.125-1.125v-3.026a2.999 2.999 0 010-5.198V6.375c0-.621-.504-1.125-1.125-1.125H3.375z"/>
-                            </svg>
-                        </span>
-                        <h3 class="font-bold text-gray-900">Soporte Técnico</h3>
-                    </div>
-                    <div class="border-t border-gray-100 pt-1">
-                        <span class="flex items-center justify-between py-2.5 text-sm text-gray-400 cursor-not-allowed">
-                            <span>Tickets de soporte</span>
-                            <span class="text-[9px] px-1.5 py-0.5 rounded-md bg-gray-100 text-gray-400">Pronto</span>
-                        </span>
-                        <span class="flex items-center justify-between py-2.5 text-sm text-gray-400 cursor-not-allowed border-t border-gray-50">
-                            <span>Base de conocimiento</span>
-                            <span class="text-[9px] px-1.5 py-0.5 rounded-md bg-gray-100 text-gray-400">Pronto</span>
-                        </span>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- ================= RESUMEN ================= -->
-        @if(auth()->user()?->isAdmin())
-            <section class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            </section>
+        @elseif ($rolVista === 'soporte_tecnico')
+            <!-- ================= DASHBOARD SOPORTE ================= -->
+            <section aria-label="Métricas operativas de soporte" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
                 <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-5">
-                    <div class="flex items-center justify-between mb-3">
-                        <p class="text-xs font-semibold text-gray-400 uppercase tracking-wider">Usuarios registrados</p>
-                        <span class="w-9 h-9 rounded-lg bg-empresa-50 text-empresa-600 flex items-center justify-center border border-empresa-100">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z"/>
-                            </svg>
-                        </span>
-                    </div>
-                    <p class="text-3xl font-bold text-gray-900">{{ $usuariosTotales ?? 0 }}</p>
+                    <p class="text-xs font-semibold text-gray-400 uppercase tracking-wider">Asignados a ti</p>
+                    <p class="mt-2 text-3xl font-bold text-gray-900">{{ $metricas['asignadosTotal'] }}</p>
+                    <p class="mt-1 text-xs text-gray-500">Total histórico bajo tu atención</p>
+                </div>
+
+                <div class="bg-white rounded-2xl border border-amber-200 bg-amber-50/30 shadow-sm p-5">
+                    <p class="text-xs font-semibold text-amber-700 uppercase tracking-wider">Sin asignar en cola</p>
+                    <p class="mt-2 text-3xl font-bold text-amber-900">{{ $metricas['sinAsignar'] }}</p>
+                    <a href="{{ route('tickets.index', ['assigned_to' => 'unassigned']) }}"
+                       class="mt-1 inline-block text-xs font-semibold text-amber-700 hover:underline">
+                        Tomar tickets en cola &rarr;
+                    </a>
                 </div>
 
                 <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-5">
-                    <div class="flex items-center justify-between mb-3">
-                        <p class="text-xs font-semibold text-gray-400 uppercase tracking-wider">Administradores</p>
-                        <span class="w-9 h-9 rounded-lg bg-empresa-50 text-empresa-600 flex items-center justify-center border border-empresa-100">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z"/>
-                            </svg>
-                        </span>
-                    </div>
-                    <p class="text-3xl font-bold text-gray-900">{{ $adminTotales ?? 0 }}</p>
+                    <p class="text-xs font-semibold text-emerald-700 uppercase tracking-wider">Resueltos / Cerrados</p>
+                    <p class="mt-2 text-3xl font-bold text-gray-900">{{ $metricas['resueltos'] }}</p>
+                    <p class="mt-1 text-xs text-gray-500">Atenciones completadas por ti</p>
                 </div>
 
                 <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-5">
-                    <div class="flex items-center justify-between mb-3">
-                        <p class="text-xs font-semibold text-gray-400 uppercase tracking-wider">Soporte Técnico</p>
-                        <span class="w-9 h-9 rounded-lg bg-empresa-50 text-empresa-600 flex items-center justify-center border border-empresa-100">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M11.42 15.17L17.25 21A2.652 2.652 0 0021 17.25l-5.877-5.877M11.42 15.17l2.496-3.03c.317-.384.74-.626 1.208-.766M11.42 15.17l-4.655 5.653a2.548 2.548 0 11-3.586-3.586l6.837-5.63m5.108-.233c.55-.164 1.163-.188 1.743-.14a4.5 4.5 0 004.486-6.336l-3.276 3.277a3.004 3.004 0 01-2.25-2.25l3.276-3.276a4.5 4.5 0 00-6.336 4.486c.091 1.076-.071 2.264-.904 2.95l-.102.085m-1.745 1.437L5.909 7.5H4.5L2.25 3.75l1.5-1.5L7.5 4.5v1.409l4.26 4.26m-1.745 1.437l1.745-1.437m6.615 8.206L15.75 15.75M4.867 19.125h.008v.008h-.008v-.008z"/>
-                            </svg>
-                        </span>
+                    <p class="text-xs font-semibold text-gray-400 uppercase tracking-wider">Calificación promedio</p>
+                    <p class="mt-2 text-3xl font-bold text-gray-900">
+                        {{ $metricas['ratingPromedio'] !== null ? number_format($metricas['ratingPromedio'], 2) . ' / 5' : '—' }}
+                    </p>
+                    <p class="mt-1 text-xs text-gray-500">{{ $metricas['ratingTotal'] }} {{ $metricas['ratingTotal'] === 1 ? 'evaluación' : 'evaluaciones' }}</p>
+                </div>
+            </section>
+
+            <section class="grid grid-cols-2 sm:grid-cols-5 gap-3" aria-label="Tus tickets por estado">
+                @foreach (\App\Enums\TicketStatus::cases() as $estado)
+                    <div class="bg-white rounded-xl border border-gray-100 p-4 shadow-sm">
+                        <p class="text-xs font-medium text-gray-500">{{ $estado->label() }}</p>
+                        <p class="mt-1 text-2xl font-bold text-gray-900">{{ $metricas['porEstado'][$estado->value] ?? 0 }}</p>
                     </div>
-                    <p class="text-3xl font-bold text-gray-900">{{ $soporteTotales ?? 0 }}</p>
+                @endforeach
+            </section>
+
+            <section class="bg-white rounded-2xl border border-gray-200/80 shadow-sm overflow-hidden">
+                <div class="px-5 py-4 border-b border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h2 id="soporte-cola-title" class="text-base font-bold text-gray-900">Tu cola activa</h2>
+                        <p class="text-xs text-gray-500">Últimos tickets asignados pendientes de cierre</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <a href="{{ route('tickets.index', ['assigned_to' => 'me']) }}"
+                           class="px-3.5 py-2 rounded-xl bg-empresa-600 hover:bg-empresa-700 text-white text-xs font-semibold transition-colors">
+                            Ver mi cola
+                        </a>
+                        <a href="{{ route('tickets.index', ['assigned_to' => 'unassigned']) }}"
+                           class="px-3.5 py-2 rounded-xl border border-gray-200 bg-white hover:bg-gray-50 text-gray-700 text-xs font-semibold transition-colors">
+                            Sin asignar
+                        </a>
+                    </div>
+                </div>
+
+                @if ($metricas['colaActiva']->isEmpty())
+                    <div class="px-6 py-10 text-center text-sm text-gray-500">
+                        No tienes tickets activos asignados en este momento.
+                    </div>
+                @else
+                    <div tabindex="0" role="region" aria-labelledby="soporte-cola-title" class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-100 text-sm">
+                            <caption class="sr-only">Cola activa del agente de soporte</caption>
+                            <thead class="bg-gray-50 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                                <tr>
+                                    <th scope="col" class="px-5 py-3">Código</th>
+                                    <th scope="col" class="px-5 py-3">Título</th>
+                                    <th scope="col" class="px-5 py-3">Solicitante</th>
+                                    <th scope="col" class="px-5 py-3">Prioridad</th>
+                                    <th scope="col" class="px-5 py-3">Estado</th>
+                                    <th scope="col" class="px-5 py-3 text-right">Acción</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-gray-100 bg-white">
+                                @foreach ($metricas['colaActiva'] as $ticket)
+                                    <tr class="hover:bg-gray-50/70">
+                                        <td class="px-5 py-3 font-mono text-xs font-semibold text-gray-700 whitespace-nowrap">{{ $ticket->code }}</td>
+                                        <td class="px-5 py-3 font-medium text-gray-900 max-w-xs truncate">{{ $ticket->title }}</td>
+                                        <td class="px-5 py-3 text-gray-600 whitespace-nowrap">{{ $ticket->creator?->name ?? '—' }}</td>
+                                        <td class="px-5 py-3 whitespace-nowrap">{{ $ticket->priority->label() }}</td>
+                                        <td class="px-5 py-3 whitespace-nowrap">{{ $ticket->status->label() }}</td>
+                                        <td class="px-5 py-3 text-right whitespace-nowrap">
+                                            <a href="{{ route('tickets.index', ['ticket' => $ticket->id]) }}"
+                                               class="text-xs font-semibold text-empresa-700 hover:underline">
+                                                Atender
+                                            </a>
+                                        </td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                @endif
+            </section>
+        @else
+            <!-- ================= DASHBOARD ADMIN ================= -->
+            <section aria-label="Métricas globales" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+                <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-5">
+                    <p class="text-xs font-semibold text-gray-400 uppercase tracking-wider">Total de tickets</p>
+                    <p class="mt-2 text-3xl font-bold text-gray-900">{{ $metricas['total'] }}</p>
+                    <p class="mt-1 text-xs text-gray-500">Registrados en la mesa de ayuda</p>
+                </div>
+
+                <div class="bg-white rounded-2xl border border-amber-200 bg-amber-50/30 shadow-sm p-5">
+                    <p class="text-xs font-semibold text-amber-700 uppercase tracking-wider">Sin asignar</p>
+                    <p class="mt-2 text-3xl font-bold text-amber-900">{{ $metricas['sinAsignar'] }}</p>
+                    <a href="{{ route('tickets.index', ['assigned_to' => 'unassigned']) }}"
+                       class="mt-1 inline-block text-xs font-semibold text-amber-700 hover:underline">
+                        Revisar cola &rarr;
+                    </a>
+                </div>
+
+                <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-5">
+                    <p class="text-xs font-semibold text-empresa-700 uppercase tracking-wider">Satisfacción promedio</p>
+                    <p class="mt-2 text-3xl font-bold text-gray-900">
+                        {{ $metricas['avgRating'] !== null ? number_format($metricas['avgRating'], 2) . ' / 5' : '—' }}
+                    </p>
+                    <p class="mt-1 text-xs text-gray-500">{{ $metricas['totalRatings'] }} {{ $metricas['totalRatings'] === 1 ? 'calificación' : 'calificaciones' }} recibidas</p>
+                </div>
+
+                <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 flex flex-col justify-between">
+                    <div>
+                        <p class="text-xs font-semibold text-gray-400 uppercase tracking-wider">Exportación</p>
+                        <p class="mt-1 text-sm font-semibold text-gray-800">Reportes y CSV</p>
+                    </div>
+                    <a href="{{ route('reportes.index') }}"
+                       class="mt-3 inline-flex items-center justify-center px-4 py-2 rounded-xl bg-empresa-600 hover:bg-empresa-700 text-white text-xs font-semibold transition-colors">
+                        Abrir módulo de reportes
+                    </a>
+                </div>
+            </section>
+
+            <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Por estado -->
+                <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-5">
+                    <h2 class="text-base font-bold text-gray-900 mb-4">Tickets por estado</h2>
+                    <div class="space-y-3">
+                        @foreach (\App\Enums\TicketStatus::cases() as $estado)
+                            @php
+                                $count = $metricas['porEstado'][$estado->value] ?? 0;
+                                $pct = $metricas['total'] > 0 ? round(($count / $metricas['total']) * 100) : 0;
+                            @endphp
+                            <div>
+                                <div class="flex items-center justify-between text-xs font-medium text-gray-700 mb-1">
+                                    <span>{{ $estado->label() }}</span>
+                                    <span>{{ $count }} ({{ $pct }}%)</span>
+                                </div>
+                                <div class="w-full h-2 rounded-full bg-gray-100 overflow-hidden">
+                                    <div class="h-full bg-empresa-600 rounded-full" style="width: {{ $pct }}%"></div>
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+
+                <!-- Por prioridad -->
+                <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-5">
+                    <h2 class="text-base font-bold text-gray-900 mb-4">Tickets por prioridad</h2>
+                    <div class="space-y-3">
+                        @foreach (\App\Enums\TicketPriority::cases() as $prioridad)
+                            @php
+                                $count = $metricas['porPrioridad'][$prioridad->value] ?? 0;
+                                $pct = $metricas['total'] > 0 ? round(($count / $metricas['total']) * 100) : 0;
+                            @endphp
+                            <div>
+                                <div class="flex items-center justify-between text-xs font-medium text-gray-700 mb-1">
+                                    <span>{{ $prioridad->label() }}</span>
+                                    <span>{{ $count }} ({{ $pct }}%)</span>
+                                </div>
+                                <div class="w-full h-2 rounded-full bg-gray-100 overflow-hidden">
+                                    <div class="h-full bg-lima-500 rounded-full" style="width: {{ $pct }}%"></div>
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+            </section>
+
+            <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Desglose por categoría -->
+                <div class="bg-white rounded-2xl border border-gray-200/80 shadow-sm overflow-hidden">
+                    <div class="px-5 py-4 border-b border-gray-100">
+                        <h2 id="admin-categorias-title" class="text-base font-bold text-gray-900">Desglose por categoría</h2>
+                    </div>
+                    <div tabindex="0" role="region" aria-labelledby="admin-categorias-title" class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-100 text-sm">
+                            <caption class="sr-only">Cantidad de tickets por categoría</caption>
+                            <thead class="bg-gray-50 text-left text-xs font-semibold text-gray-500 uppercase">
+                                <tr>
+                                    <th scope="col" class="px-5 py-3">Categoría</th>
+                                    <th scope="col" class="px-5 py-3 text-right">Tickets</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-gray-100">
+                                @forelse ($metricas['porCategoria'] as $cat)
+                                    <tr>
+                                        <td class="px-5 py-3 font-medium text-gray-800">{{ $cat->name }}</td>
+                                        <td class="px-5 py-3 text-right font-semibold text-gray-900">{{ $cat->tickets_count }}</td>
+                                    </tr>
+                                @empty
+                                    <tr>
+                                        <td colspan="2" class="px-5 py-6 text-center text-gray-400">Sin categorías registradas.</td>
+                                    </tr>
+                                @endforelse
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Carga por agente de soporte -->
+                <div class="bg-white rounded-2xl border border-gray-200/80 shadow-sm overflow-hidden">
+                    <div class="px-5 py-4 border-b border-gray-100">
+                        <h2 id="admin-agentes-title" class="text-base font-bold text-gray-900">Carga por agente de soporte</h2>
+                    </div>
+                    <div tabindex="0" role="region" aria-labelledby="admin-agentes-title" class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-100 text-sm">
+                            <caption class="sr-only">Tickets activos y resueltos por agente de soporte</caption>
+                            <thead class="bg-gray-50 text-left text-xs font-semibold text-gray-500 uppercase">
+                                <tr>
+                                    <th scope="col" class="px-5 py-3">Agente</th>
+                                    <th scope="col" class="px-5 py-3 text-right">Activos</th>
+                                    <th scope="col" class="px-5 py-3 text-right">Resueltos</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-gray-100">
+                                @forelse ($metricas['cargaAgentes'] as $agente)
+                                    <tr>
+                                        <td class="px-5 py-3 font-medium text-gray-800">{{ $agente->name }}</td>
+                                        <td class="px-5 py-3 text-right font-semibold text-amber-700">{{ $agente->activos_count }}</td>
+                                        <td class="px-5 py-3 text-right font-semibold text-emerald-700">{{ $agente->resueltos_count }}</td>
+                                    </tr>
+                                @empty
+                                    <tr>
+                                        <td colspan="3" class="px-5 py-6 text-center text-gray-400">Sin agentes de soporte activos.</td>
+                                    </tr>
+                                @endforelse
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
             </section>
         @endif
-
     </div>
 @endsection

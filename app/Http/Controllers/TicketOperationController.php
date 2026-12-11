@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Enums\TicketPriority;
 use App\Enums\TicketStatus;
+use App\Http\Requests\StoreTicketRatingRequest;
 use App\Http\Requests\UpdateTicketAssignmentRequest;
 use App\Http\Requests\UpdateTicketManagementRequest;
 use App\Models\Ticket;
@@ -73,6 +74,21 @@ class TicketOperationController extends Controller
         $workflow->reopenAsCreator($ticket, $request->user());
 
         return $this->backToDetail($ticket, 'Ticket reabierto. El equipo de soporte continuará la atención.');
+    }
+
+    public function rate(
+        StoreTicketRatingRequest $request,
+        Ticket $ticket,
+        TicketWorkflowService $workflow
+    ) {
+        $workflow->rateAndClose(
+            $ticket,
+            $request->user(),
+            (int) $request->validated('rating'),
+            $request->validated('rating_comment'),
+        );
+
+        return $this->backToDetail($ticket, '¡Gracias! Tu calificación fue registrada y el ticket quedó cerrado.');
     }
 
     private function backToDetail(Ticket $ticket, string $message)
